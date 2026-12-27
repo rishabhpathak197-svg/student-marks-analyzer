@@ -57,3 +57,18 @@ python -m pytest
 
 Claude (Anthropic) generated the database schema, application code, tests and this README from the
 assignment brief, then ran the tests and clicked through the app to check it.
+
+## Screenshots (sample data)
+
+![First-time setup](screenshots/1_setup.png)
+
+![Login](screenshots/2_login.png)
+
+![Dashboard](screenshots/3_dashboard.png)
+
+![Add student and marks](screenshots/4_add.png)
+
+![Student report](screenshots/5_report.png)
+
+![User accounts](screenshots/6_accounts.png)
+
