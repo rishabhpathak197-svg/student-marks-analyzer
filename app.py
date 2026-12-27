@@ -24,42 +24,61 @@ def label(student):
 
 # ---------- login ----------
 
-def setup_page():
-    _, mid, _ = st.columns([1, 1.4, 1])
-    with mid:
-        st.title("🎓 First-time setup")
-        st.write("Create the faculty administrator account.")
-        with st.form("setup"):
-            username = st.text_input("Username")
-            password = st.text_input("Password (8+ characters)", type="password")
-            confirm = st.text_input("Confirm password", type="password")
-            if st.form_submit_button("Create account", type="primary", width="stretch"):
-                if password != confirm:
-                    st.error("Passwords do not match.")
-                else:
-                    try:
-                        auth.create_first_faculty(username, password)
-                        flash("Account created. Please sign in.")
-                    except ValueError as e:
-                        st.error(str(e))
+def sign_in_form():
+    with st.form("login"):
+        username = st.text_input("Username (students: your USN)")
+        password = st.text_input("Password", type="password")
+        if st.form_submit_button("Sign in", type="primary", width="stretch"):
+            user, error = auth.authenticate(username, password)
+            if user:
+                st.session_state["user_id"] = user["user_id"]
+                st.rerun()
+            st.error(error)
+
+
+def sign_up_form():
+    first = not auth.has_users()
+    if first:
+        st.info("No accounts yet. The first account is the faculty administrator.")
+        role = "faculty"
+    else:
+        role = st.radio("I am a", ["Student", "Faculty"], horizontal=True).lower()
+    with st.form("signup"):
+        name = semester = None
+        if role == "student":
+            username = st.text_input("USN")
+            name = st.text_input("Full name")
+            semester = int(st.number_input("Semester", 1, 8, 1))
+        else:
+            username = st.text_input("Choose a username")
+        password = st.text_input("Choose a password (8+ characters)", type="password")
+        confirm = st.text_input("Confirm password", type="password")
+        if st.form_submit_button("Sign up", type="primary", width="stretch"):
+            if password != confirm:
+                st.error("Passwords do not match.")
+                return
+            try:
+                if first:
+                    auth.create_first_faculty(username, password)
+                    flash("Account created. Please sign in.")
+                auth.request_signup(username, password, role, name, semester)
+                flash("Request sent. You can sign in once faculty approve it.")
+            except ValueError as e:
+                st.error(str(e))
 
 
 def login_page():
     _, mid, _ = st.columns([1, 1.4, 1])
     with mid:
         st.title("🎓 Marks and Grade Analyzer")
-        st.caption("Sign in to continue. Students get their login from faculty.")
+        st.caption("For students and faculty.")
         if msg := st.session_state.pop("flash", None):
             st.success(msg)
-        with st.form("login"):
-            username = st.text_input("Username")
-            password = st.text_input("Password", type="password")
-            if st.form_submit_button("Sign in", type="primary", width="stretch"):
-                user, error = auth.authenticate(username, password)
-                if user:
-                    st.session_state["user_id"] = user["user_id"]
-                    st.rerun()
-                st.error(error)
+        signin, signup = st.tabs(["Sign in", "Sign up"])
+        with signin:
+            sign_in_form()
+        with signup:
+            sign_up_form()
 
 
 # ---------- shared report ----------
@@ -222,6 +241,29 @@ def report_page():
 
 def accounts_page():
     st.header("User accounts")
+    st.markdown("#### Sign-up requests")
+    requests = auth.pending_requests()
+    if not requests:
+        st.caption("No requests waiting.")
+    for r in requests:
+        key = r["request_id"]
+        info, yes, no = st.columns([4, 1, 1])
+        text = f"{r['username']} ({r['role']})"
+        if r["role"] == "student":
+            text += f" | {r['student_name']}, semester {r['semester']}"
+            if r["recorded_name"]:
+                text += f" | name on record: {r['recorded_name']}"
+        info.text(text)
+        if yes.button("Approve", key=f"yes{key}", type="primary"):
+            try:
+                auth.approve_signup(key)
+                flash(f"Approved {r['username']}.")
+            except ValueError as e:
+                st.error(str(e))
+        if no.button("Reject", key=f"no{key}"):
+            auth.reject_signup(key)
+            flash(f"Rejected {r['username']}.")
+    st.markdown("#### Existing accounts")
     st.dataframe(pd.DataFrame(db.query(
         "SELECT u.username, u.role, s.usn, u.created_at FROM users u"
         " LEFT JOIN students s USING (student_id) ORDER BY u.user_id")),
@@ -272,9 +314,6 @@ def password_page(user):
 # ---------- router ----------
 
 def main():
-    if not auth.has_users():
-        setup_page()
-        return
     # Re-read the user on every run so deleted accounts lose access at once.
     user = auth.get_user(st.session_state.get("user_id"))
     if user is None:

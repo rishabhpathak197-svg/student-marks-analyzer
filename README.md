@@ -15,6 +15,7 @@ streamlit run app.py
 
 `marks.db` is created automatically. On first launch you create the faculty account;
 run it for the first time on your own machine, before anyone else can reach it.
+Sign in and Sign up are tabs on one page. Later sign-ups (student or faculty) work only after a faculty user approves them under User Accounts.
 
 ## Features
 
@@ -29,7 +30,7 @@ run it for the first time on your own machine, before anyone else can reach it.
 
 | Role | Can do |
 |---|---|
-| Faculty | Add, edit and delete marks; class analysis; create logins |
+| Faculty | Add, edit and delete marks; class analysis; approve sign-ups; create logins |
 | Student | View only their own marks; change password |
 
 Passwords are stored as salted PBKDF2-SHA256 hashes. Five wrong attempts lock the account for one minute.
@@ -39,6 +40,7 @@ Refreshing the browser signs you out. There is no password reset: ask for a new 
 
 - `students(student_id, usn, student_name, semester)`
 - `marks(mark_id, student_id, subject_code, subject_name, assessment, marks_obtained, maximum_marks)`
+- `signup_requests(...)`: sign-ups waiting for approval
 - `users(user_id, username, password_hash, salt, role, student_id, failed_attempts, locked_until, created_at)`
 
 ## Grading scale
@@ -60,7 +62,7 @@ assignment brief, then ran the tests and clicked through the app to check it.
 
 ## Screenshots (sample data)
 
-![First-time setup](screenshots/1_setup.png)
+![Sign up](screenshots/1_signup.png)
 
 ![Login](screenshots/2_login.png)
 
@@ -71,4 +73,6 @@ assignment brief, then ran the tests and clicked through the app to check it.
 ![Student report](screenshots/5_report.png)
 
 ![User accounts](screenshots/6_accounts.png)
+
+![Student view (read-only)](screenshots/7_student_view.png)
 

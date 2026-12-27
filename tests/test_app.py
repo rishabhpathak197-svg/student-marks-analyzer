@@ -63,3 +63,16 @@ def test_csv_safe():
     assert grades.csv_safe("=1+1") == "'=1+1"
     assert grades.csv_safe("Maths") == "Maths"
     assert grades.csv_safe(42) == 42
+
+
+def test_signup_needs_approval():
+    auth.create_first_faculty("admin", "password123")
+    auth.request_signup("u1", "studentpass", "student", "New Student", 3)
+    assert "approval" in auth.authenticate("U1", "studentpass")[1]
+    assert db.list_students() == []  # nothing added until approved
+    auth.approve_signup(auth.pending_requests()[0]["request_id"])
+    user = auth.authenticate("u1", "studentpass")[0]
+    assert user["role"] == "student"
+    assert db.get_student(user["student_id"])["usn"] == "U1"
+    with pytest.raises(ValueError):
+        auth.request_signup("u1", "otherpass1", "student", "Someone", 3)

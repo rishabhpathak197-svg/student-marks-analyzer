@@ -37,6 +37,16 @@ CREATE TABLE IF NOT EXISTS users (
     created_at      TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK ((role = 'student') = (student_id IS NOT NULL))
 );
+CREATE TABLE IF NOT EXISTS signup_requests (
+    request_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash BLOB    NOT NULL,
+    salt          BLOB    NOT NULL,
+    role          TEXT    NOT NULL CHECK (role IN ('faculty', 'student')),
+    student_name  TEXT,
+    semester      INTEGER,
+    created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 """
 
 
