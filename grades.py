@@ -48,3 +48,10 @@ def stats(subjects):
         "lowest": min(subjects, key=lambda s: s["Percentage"]),
         "average": round(sum(s["Percentage"] for s in subjects) / len(subjects), 2),
     }
+
+
+def csv_safe(value):
+    """Stop spreadsheet apps from running user-entered text as a formula."""
+    if isinstance(value, str) and value.startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value

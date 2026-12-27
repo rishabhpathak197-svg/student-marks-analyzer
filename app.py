@@ -90,6 +90,9 @@ def report(student):
     st.markdown("#### Subject summary")
     df = pd.DataFrame(subjects)
     st.dataframe(df, hide_index=True, width="stretch")
+    st.download_button(
+        "Download report (CSV)", df.map(grades.csv_safe).to_csv(index=False),
+        file_name=f"report_{student['usn']}.csv", mime="text/csv")
     st.bar_chart(df, x="Code", y="Percentage")
 
     threshold = st.slider("Flag subjects below (%)", 40, 90, 60)

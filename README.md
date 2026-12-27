@@ -23,6 +23,7 @@ run it for the first time on your own machine, before anyone else can reach it.
 3. View individual student marks
 4. Total, percentage and grade
 5. Highest, lowest and average, with subjects flagged for improvement
+6. Download a student's subject report as CSV (added on `feature/csv-report-export`)
 
 ## Login and roles
 

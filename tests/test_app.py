@@ -57,3 +57,9 @@ def test_login_hashing_and_lockout():
     for _ in range(auth.MAX_ATTEMPTS):
         assert auth.authenticate("admin", "wrong")[0] is None
     assert auth.authenticate("admin", "password123")[0] is None  # locked
+
+
+def test_csv_safe():
+    assert grades.csv_safe("=1+1") == "'=1+1"
+    assert grades.csv_safe("Maths") == "Maths"
+    assert grades.csv_safe(42) == 42
