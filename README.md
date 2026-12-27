@@ -4,6 +4,8 @@ Streamlit + SQLite app for analyzing internal assessment marks and finding subje
 
 ## Run it
 
+On Windows, double-click `run.bat`. Or run the steps yourself:
+
 ```bash
 python -m venv venv
 venv\Scripts\activate          # Windows
